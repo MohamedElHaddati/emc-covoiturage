@@ -1,0 +1,6 @@
+#!/usr/bin/env php
+<?php
+use Symfony\Bundle\FrameworkBundle\Console\Application;
+
+$kernel = require dirname(__DIR__).'/config/bootstrap.php';
+exit((new Application($kernel))->run());
