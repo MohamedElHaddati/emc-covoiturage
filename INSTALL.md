@@ -1,0 +1,39 @@
+# Installation locale
+
+Prévoir Docker Engine avec accès au socket, le plugin Compose et un accès à Docker Hub et Packagist. Le conteneur utilise PHP 8.3. MySQL 8.0 stocke ses données dans un volume du projet Compose.
+
+Depuis la racine du dépôt, lancer `./bin/start`. Ce script crée `.env` à partir de l’exemple si nécessaire, puis construit et démarre les conteneurs. L’application installe les dépendances Composer, applique les migrations et charge les données de démonstration avant de servir http://localhost:8000. Les valeurs déjà présentes dans `.env` sont conservées. Les valeurs de l’exemple et les comptes de démonstration sont destinés à un usage local.
+
+```sh
+docker compose logs -f app
+curl --fail http://localhost:8000/
+docker compose exec app php bin/console list
+docker compose exec app php bin/console dbal:run-sql 'SELECT 1'
+```
+
+## Démonstration
+
+Les comptes `amina@example.test`, `youssef@example.test` et `salma@example.test` utilisent le mot de passe `Demo-EMC-2026`. À la première installation, Amina propose une place d’Agadir à Casablanca via Marrakech, avec un départ le lendemain à 08 h, heure du Maroc. Youssef peut réserver Agadir → Marrakech à 65 MAD et Salma Marrakech → Casablanca à 55 MAD. Une réservation Agadir → Casablanca devient impossible dès qu’un tronçon est complet. Pour rejouer la démonstration après le départ sur un volume ancien, publier un nouveau trajet depuis l’espace conducteur.
+
+## Tests et clone isolé
+
+`./bin/test-mysql` crée la base dédiée `covoiturage_test`, puis lance PHPUnit. La suite recrée ses tables dans cette base et exige MySQL 8. La base de l’application n’est pas utilisée. Lancer une seule suite à la fois.
+
+```sh
+clone_dir=$(mktemp -d)
+git clone --no-local . "$clone_dir/app"
+cd "$clone_dir/app"
+export COMPOSE_PROJECT_NAME=emc-relecture HTTP_PORT=18000
+./bin/start
+curl --fail http://localhost:18000/
+./bin/test-mysql
+docker compose down
+```
+
+Le projet Compose et le port isolés permettent de garder le volume de développement. `docker compose down` conserve les volumes. Pour diagnostiquer un démarrage incomplet, consulter `docker compose ps` puis `docker compose logs app db`. Sur Fedora, le montage du code utilise le label SELinux `:Z`. Si le socket Docker est inaccessible, lancer ces commandes dans une session autorisée à l’utiliser. En cas de port occupé, définir `HTTP_PORT` avant le démarrage.
+
+## Vérifications effectuées
+
+Le 2 décembre 2026, Fedora avec Docker Compose 5.5.1. La configuration Compose, la syntaxe des scripts shell et JavaScript et la résolution statique des noms de routes et inclusions Twig ont été contrôlées. Le DDL et quatre assertions SQL ont été exécutés avec MariaDB 11.8.8 en mode bootstrap dans un répertoire temporaire, avec une base indépendante des données du projet.
+
+Le refus d’accès au socket Docker a bloqué le démarrage, le contrôle HTTP, la migration Symfony et la concurrence PHPUnit sur MySQL 8. PHP et Composer étaient absents de la session et la résolution DNS de Packagist a échoué. Le verrou Composer reste à générer depuis une session connectée avec accès à Docker. Le clone isolé a servi au contrôle statique de la configuration, et son démarrage reste à vérifier.
