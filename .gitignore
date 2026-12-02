@@ -3,3 +3,4 @@
 /vendor/
 /var/
 /.phpunit.cache/
+/config/reference.php

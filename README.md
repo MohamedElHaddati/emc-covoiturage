@@ -20,6 +20,6 @@ Tester les règles sur une base MySQL 8 dédiée avec `./bin/test-mysql`.
 | 2 · Réservation | Tarification et capacité par tronçon, annulations et avis implémentés. Quatre assertions SQL exécutées sur MariaDB. La suite PHPUnit et la contention MySQL 8 restent à exécuter. |
 | 3 · Parcours web | Écrans français et actions protégées implémentés. Routes, inclusions et scripts contrôlés statiquement. Parcours navigateur à vérifier. |
 | 4 · Routage | Tarifs saisis à la publication. Intégrations Nominatim, OSRM et carte absentes. |
-| 5 · Installation | Commande de lancement, migration et chargement de démonstration fournis. Configuration Compose contrôlée sur Fedora. Démarrage complet et fichier `composer.lock` à vérifier et finaliser. |
+| 5 · Installation | Commande de lancement, migration et chargement de démonstration fournis. Configuration Compose contrôlée sur Fedora. Verrou Composer suivi. Démarrage complet à vérifier. |
 
 Le [modèle](docs/MODELE.md) et les [décisions](docs/DECISIONS.md) décrivent les invariants et la transaction de réservation.
