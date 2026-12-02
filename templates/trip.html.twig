@@ -1,16 +1,21 @@
 {% extends 'base.html.twig' %}
+{% block styles %}{% include '_itinerary_styles.html.twig' %}{% endblock %}
 {% block content %}
+{% set boarding = (stops|filter(stop => stop.id == board))|first %}
+{% set exiting = (stops|filter(stop => stop.id == exit))|first %}
 <h1>{{ (stops|first).name }} → {{ (stops|last).name }}</h1>
 <p><a href="{{ path('profile', {id: trip.driver_id}) }}">{{ trip.display_name }}</a> · {{ trip.description }}</p>
-<ol>
-    {% for stop in stops %}
-        <li>{{ stop.name }} · {{ date(stop.scheduled_at, 'UTC')|date('d/m/Y à H:i') }}</li>
-    {% endfor %}
-</ol>
+<h2>Itinéraire complet</h2>
+{% include '_itinerary.html.twig' with {
+    stops: stops,
+    show_date: true,
+    board_position: portion ? boarding.position : null,
+    exit_position: portion ? exiting.position : null
+} only %}
 {% if trip.status == 'cancelled' %}
     <p>Trajet annulé.</p>
 {% else %}
-    <form class="row" method="get">
+    <form class="row" method="get" style="margin-top: 1rem">
         <label>Montée
             <select name="board">
                 {% for stop in stops %}<option value="{{ stop.id }}" {{ stop.id == board ? 'selected' }}>{{ stop.name }} · {{ date(stop.scheduled_at, 'UTC')|date('H:i') }}</option>{% endfor %}
@@ -24,7 +29,8 @@
         <button>Voir les places et le prix</button>
     </form>
     {% if portion %}
-        <p>{{ portion.available }} place(s) · {{ (portion.fare / 100)|number_format(2, ',', ' ') }} MAD par place</p>
+        <h2>{{ boarding.name }} → {{ exiting.name }}</h2>
+        <p>{{ portion.available }} {{ portion.available > 1 ? 'places disponibles' : 'place disponible' }} · {{ (portion.fare / 100)|number_format(2, ',', ' ') }} MAD par place</p>
         {% if portion.boarding_at <= now %}
             <p>Le départ à cet arrêt est passé.</p>
         {% elseif portion.available > 0 %}

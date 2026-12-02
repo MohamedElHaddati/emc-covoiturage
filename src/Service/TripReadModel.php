@@ -16,21 +16,47 @@ final class TripReadModel
     {
         $matches = $this->db->fetchAllAssociative(
             "SELECT t.*, m.display_name, boarding.id AS board_id, exiting.id AS exit_id,
+                    boarding.position AS board_position, exiting.position AS exit_position,
+                    origin.name AS board_name, destination.name AS exit_name,
                     boarding.scheduled_at AS departure, exiting.scheduled_at AS arrival
              FROM trip t JOIN app_user m ON m.id = t.driver_id
              JOIN trip_stop boarding ON boarding.trip_id = t.id AND boarding.city_id = ?
              JOIN trip_stop exiting ON exiting.trip_id = t.id AND exiting.city_id = ? AND exiting.position > boarding.position
+             JOIN city origin ON origin.id = boarding.city_id
+             JOIN city destination ON destination.id = exiting.city_id
              WHERE t.status = 'published' AND boarding.scheduled_at >= ? AND boarding.scheduled_at < ?
                AND boarding.scheduled_at > ?
              ORDER BY boarding.scheduled_at LIMIT 100",
             [$from, $to, $start, $end, BookingService::utcNow()],
         );
 
+        $itineraries = [];
         foreach ($matches as &$trip) {
+            $tripId = (int) $trip['id'];
+            $trip['stops'] = $itineraries[$tripId] ??= $this->stops($tripId);
             $trip += $this->bookings->portion($trip, (int) $trip['board_id'], (int) $trip['exit_id']);
         }
 
         return $matches;
+    }
+
+    public function nextDemoSegment(): array|false
+    {
+        return $this->db->fetchAssociative(
+            "SELECT boarding.city_id AS departure_city, exiting.city_id AS arrival_city, boarding.scheduled_at
+             FROM trip t
+             JOIN app_user driver ON driver.id = t.driver_id
+             JOIN trip_stop first_stop ON first_stop.trip_id = t.id AND first_stop.position = 0
+             JOIN city origin ON origin.id = first_stop.city_id
+             JOIN trip_stop boarding ON boarding.trip_id = t.id AND boarding.position = 1
+             JOIN city departure ON departure.id = boarding.city_id
+             JOIN trip_stop exiting ON exiting.trip_id = t.id AND exiting.position = 2
+             JOIN city destination ON destination.id = exiting.city_id
+             WHERE driver.email = ? AND t.status = 'published' AND boarding.scheduled_at > ?
+               AND origin.name = 'Agadir' AND departure.name = 'Marrakech' AND destination.name = 'Casablanca'
+             ORDER BY boarding.scheduled_at, t.id LIMIT 1",
+            ['amina@example.test', BookingService::utcNow()],
+        );
     }
 
     public function trip(int $id): array|false

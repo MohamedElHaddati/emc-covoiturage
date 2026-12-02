@@ -11,6 +11,7 @@
         nav, main { max-width: 58rem; margin: auto; padding: 1rem; }
         nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
         nav a { color: white; }
+        nav .nav-login { margin-inline-start: auto; }
         nav form { margin: 0; padding: 0; display: inline; background: none; border: 0; }
         main { padding-top: 2rem; }
         a { color: #126250; }
@@ -28,6 +29,7 @@
         .success { border-color: #3d7860; }
         fieldset { border: 1px solid #ccd7cb; margin: .5rem 0; border-radius: .3rem; }
     </style>
+    {% block styles %}{% endblock %}
 </head>
 <body>
 <header>
@@ -42,7 +44,7 @@
                 <button>Déconnexion</button>
             </form>
         {% else %}
-            <a href="{{ path('login') }}">Connexion</a>
+            <a class="nav-login" href="{{ path('login') }}">Connexion</a>
         {% endif %}
     </nav>
 </header>

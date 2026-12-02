@@ -1,0 +1,61 @@
+<style>
+    .itinerary {
+        --dot-size: .85rem;
+        --line-size: .22rem;
+        --route-green: #27815f;
+        --route-muted: #c8d3cb;
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(6.25rem, 1fr);
+        overflow-x: auto;
+        list-style: none;
+        padding: .9rem .4rem .75rem;
+        margin: 0;
+        background: #f0f4ee;
+        border-radius: .65rem;
+    }
+
+    .itinerary-stop { position: relative; text-align: center; margin: 0; min-width: 0; }
+    .itinerary-stop:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        inset-block-start: calc((var(--dot-size) - var(--line-size)) / 2);
+        inset-inline-start: 50%;
+        width: 100%;
+        height: var(--line-size);
+        background: var(--route-muted);
+    }
+
+    .itinerary-stop.active-leg::after { background: var(--route-green); }
+    .itinerary-dot {
+        display: block;
+        position: relative;
+        z-index: 1;
+        box-sizing: border-box;
+        width: var(--dot-size);
+        height: var(--dot-size);
+        margin: 0 auto .45rem;
+        border: .15rem solid #738a7c;
+        border-radius: 50%;
+        background: #f0f4ee;
+    }
+
+    .itinerary-stop.in-segment .itinerary-dot { background: var(--route-green); border-color: var(--route-green); }
+    .itinerary-stop-info { padding-inline: .3rem; color: #4c665a; overflow-wrap: anywhere; }
+    .itinerary-stop.in-segment .itinerary-stop-info { color: #184c38; }
+    .itinerary-stop-info time { display: block; font-size: .85rem; font-variant-numeric: tabular-nums; margin-top: .13rem; }
+    .itinerary-label { display: inline-block; margin-top: .35rem; padding: .15rem .45rem; border-radius: .3rem; background: #dbeee0; color: #164a35; font-size: .75rem; font-weight: 700; }
+
+    @media (max-width: 640px) {
+        .itinerary { grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; gap: .75rem; padding: .85rem; }
+        .itinerary-stop { display: grid; grid-template-columns: var(--dot-size) minmax(0, 1fr); gap: .7rem; text-align: start; }
+        .itinerary-dot { margin: 0; }
+        .itinerary-stop:not(:last-child)::after {
+            inset-block-start: calc(var(--dot-size) / 2);
+            inset-inline-start: calc((var(--dot-size) - var(--line-size)) / 2);
+            width: var(--line-size);
+            height: calc(100% + .75rem);
+        }
+        .itinerary-stop-info { padding: 0; }
+    }
+</style>

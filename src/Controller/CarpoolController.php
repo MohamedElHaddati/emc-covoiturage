@@ -59,7 +59,13 @@ final class CarpoolController extends AbstractController
             );
         }
 
-        return $this->render('search.html.twig', compact('from', 'to', 'day', 'results', 'searched') + ['cities' => $this->cities()]);
+        $demo = !$from && !$to ? $this->readModel->nextDemoSegment() : false;
+        if ($demo) {
+            $demo['date'] = (new DateTimeImmutable($demo['scheduled_at'], new DateTimeZone('UTC')))
+                ->setTimezone($morocco)->format('Y-m-d');
+        }
+
+        return $this->render('search.html.twig', compact('from', 'to', 'day', 'results', 'searched', 'demo') + ['cities' => $this->cities()]);
     }
 
     #[Route('/connexion', name: 'login', methods: ['GET', 'POST'])]

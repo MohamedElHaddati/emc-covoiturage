@@ -1,7 +1,45 @@
 {% extends 'base.html.twig' %}
+{% block styles %}
+{% include '_itinerary_styles.html.twig' %}
+<style>
+    .search-heading { margin-bottom: .4rem; }
+    .search-intro { margin: 0 0 1.1rem; color: #4c665a; }
+    .segment-search {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+        align-items: end;
+        gap: .75rem;
+        margin-bottom: .7rem;
+    }
+    .segment-search label { margin: 0; font-size: .85rem; font-weight: 650; }
+    .segment-search input, .segment-search select { width: 100%; min-width: 0; background: white; font-weight: 400; }
+    .segment-search button, .trip-result-link { padding: .5rem .8rem; border-radius: .4rem; background: #185748; color: white; font-weight: 650; }
+    .demo-link { display: inline-block; margin-block: .25rem 1.1rem; font-weight: 650; }
+    .trip-results-heading { margin-top: 1.5rem; font-size: 1.15rem; }
+    .trip-result { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .85rem 1.2rem; padding: 1.1rem; }
+    .trip-result h3 { margin: 0 0 .7rem; font-size: clamp(1.18rem, 3vw, 1.55rem); line-height: 1.25; }
+    .trip-result-meta { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .65rem 0 0; font-size: .88rem; color: #4c665a; }
+    .trip-result-meta strong { color: #163029; }
+    .trip-result-action { align-self: center; display: grid; justify-items: end; gap: .65rem; text-align: end; }
+    .trip-result-price { margin: 0; }
+    .trip-result-price strong { display: block; font-size: 1.3rem; }
+    .trip-result-price span { color: #4c665a; font-size: .85rem; }
+    .trip-result-link { display: inline-block; text-decoration: none; white-space: nowrap; }
+    .trip-result-link:hover, .segment-search button:hover { background: #113e34; }
+    @media (max-width: 640px) {
+        .segment-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .trip-result { grid-template-columns: minmax(0, 1fr); }
+        .trip-result-action { grid-auto-flow: column; align-items: center; justify-content: space-between; justify-items: start; text-align: start; }
+    }
+    @media (max-width: 360px) {
+        .segment-search { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>
+{% endblock %}
 {% block content %}
-<h1>Trouver un trajet</h1>
-<form class="row" method="get" action="{{ path('home') }}">
+<h1 class="search-heading">Trouvez votre portion de trajet</h1>
+<p class="search-intro">Montez et descendez aux arrêts qui vous conviennent.</p>
+<form class="segment-search" method="get" action="{{ path('home') }}">
     <label>Départ
         <select name="from" required>
             <option value="">Choisir une ville</option>
@@ -14,20 +52,35 @@
             {% for city in cities %}<option value="{{ city.id }}" {{ city.id == to ? 'selected' }}>{{ city.name }}</option>{% endfor %}
         </select>
     </label>
-    <label>Date au départ <input type="date" name="date" value="{{ day }}" required></label>
+    <label>Date de départ <input type="date" name="date" value="{{ day }}" required></label>
     <button>Rechercher</button>
 </form>
+{% if demo %}
+    <a class="demo-link" href="{{ path('home', {from: demo.departure_city, to: demo.arrival_city, date: demo.date}) }}">Essayer Marrakech → Casablanca</a>
+{% endif %}
 {% if searched %}
-<h2>Trajets trouvés</h2>
-{% for trip in results %}
-    <article>
-        <strong>{{ date(trip.departure, 'UTC')|date('H:i') }} → {{ date(trip.arrival, 'UTC')|date('d/m H:i') }}</strong>
-        <p>{{ trip.display_name }} · {{ trip.available }} place(s) · {{ (trip.fare / 100)|number_format(2, ',', ' ') }} MAD par place</p>
-        <a href="{{ path('trip', {id: trip.id, board: trip.board_id, exit: trip.exit_id}) }}">Voir le trajet</a>
-    </article>
-{% else %}
-    <p>Aucun trajet pour cette recherche.</p>
-{% endfor %}
+    <h2 class="trip-results-heading">Trajets trouvés</h2>
+    {% for trip in results %}
+        <article class="trip-result">
+            <div>
+                <h3>{{ trip.board_name }} → {{ trip.exit_name }}</h3>
+                {% include '_itinerary.html.twig' with {stops: trip.stops, board_position: trip.board_position, exit_position: trip.exit_position} only %}
+                <p class="trip-result-meta">
+                    <span>Conducteur <strong>{{ trip.display_name }}</strong></span>
+                    <span>{{ trip.available }} {{ trip.available > 1 ? 'places disponibles' : 'place disponible' }} sur cette portion</span>
+                </p>
+            </div>
+            <div class="trip-result-action">
+                <p class="trip-result-price">
+                    <strong>{{ (trip.fare / 100)|number_format(2, ',', ' ') }} MAD</strong>
+                    <span>par place sur cette portion</span>
+                </p>
+                <a class="trip-result-link" href="{{ path('trip', {id: trip.id, board: trip.board_id, exit: trip.exit_id}) }}">Voir le trajet</a>
+            </div>
+        </article>
+    {% else %}
+        <p>Aucun trajet pour cette recherche.</p>
+    {% endfor %}
 {% elseif from and to %}
     <p>Sélectionnez deux villes différentes.</p>
 {% endif %}

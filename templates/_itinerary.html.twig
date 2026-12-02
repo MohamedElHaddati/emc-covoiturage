@@ -1,0 +1,18 @@
+<ol class="itinerary" role="list" aria-label="Itinéraire complet du conducteur">
+    {% for stop in stops %}
+        {% set in_segment = board_position is not null and exit_position is not null and stop.position >= board_position and stop.position <= exit_position %}
+        {% set active_leg = in_segment and stop.position < exit_position %}
+        <li class="itinerary-stop{{ in_segment ? ' in-segment' }}{{ active_leg ? ' active-leg' }}">
+            <span class="itinerary-dot" aria-hidden="true"></span>
+            <div class="itinerary-stop-info">
+                <strong>{{ stop.name }}</strong>
+                <time datetime="{{ date(stop.scheduled_at, 'UTC')|date('c', 'UTC') }}">{{ date(stop.scheduled_at, 'UTC')|date(show_date|default(false) ? 'd/m/Y à H:i' : 'H:i', 'Africa/Casablanca') }}</time>
+                {% if in_segment and stop.position == board_position %}
+                    <span class="itinerary-label">Montée</span>
+                {% elseif in_segment and stop.position == exit_position %}
+                    <span class="itinerary-label">Descente</span>
+                {% endif %}
+            </div>
+        </li>
+    {% endfor %}
+</ol>
