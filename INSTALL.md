@@ -2,9 +2,11 @@
 
 Prévoir Docker Engine avec accès au socket, le plugin Compose et un accès à Docker Hub et Packagist. Le conteneur utilise PHP 8.3. MySQL 8.0 stocke ses données dans un volume du projet Compose.
 
-Depuis la racine du dépôt, lancer `./bin/start`. Ce script crée `.env` à partir de l’exemple si nécessaire, puis construit et démarre les conteneurs. L’application installe les dépendances Composer, applique les migrations et charge les données de démonstration avant de servir http://localhost:8000. Les valeurs déjà présentes dans `.env` sont conservées. Les valeurs de l’exemple et les comptes de démonstration sont destinés à un usage local.
+Depuis la racine du dépôt, copier `.env.example` vers `.env` à la première installation. Conserver le fichier `.env` s’il existe déjà. L’application installe les dépendances Composer, applique les migrations et charge les données de démonstration avant de servir http://localhost:8000. Les valeurs de l’exemple et les comptes de démonstration sont destinés à un usage local.
 
 ```sh
+[ -f .env ] || cp .env.example .env
+docker compose up --build -d
 docker compose logs -f app
 curl --fail http://localhost:8000/
 docker compose exec app php bin/console list
@@ -17,17 +19,26 @@ Les comptes `amina@example.test`, `youssef@example.test` et `salma@example.test`
 
 ## Tests et clone isolé
 
-`./bin/test-mysql` crée la base dédiée `covoiturage_test`, puis lance PHPUnit. La suite recrée ses tables dans cette base et exige MySQL 8. La base de l’application n’est pas utilisée. Lancer une seule suite à la fois.
+Créer la base dédiée `covoiturage_test` et lancer PHPUnit dans le conteneur PHP. La suite recrée ses tables dans cette base et exige MySQL 8. Lancer une seule suite à la fois.
+
+```sh
+docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot' <<'SQL'
+CREATE DATABASE IF NOT EXISTS covoiturage_test CHARACTER SET utf8mb4;
+GRANT ALL ON covoiturage_test.* TO 'emc'@'%';
+SQL
+docker compose exec -T app vendor/bin/phpunit tests/BookingTest.php
+```
+
+Pour vérifier un clone isolé, démarrer le projet puis reprendre les deux commandes de test ci-dessus.
 
 ```sh
 clone_dir=$(mktemp -d)
 git clone --no-local . "$clone_dir/app"
 cd "$clone_dir/app"
 export COMPOSE_PROJECT_NAME=emc-relecture HTTP_PORT=18000
-./bin/start
+cp .env.example .env
+docker compose up --build -d
 curl --fail http://localhost:18000/
-./bin/test-mysql
-docker compose down
 ```
 
 Le projet Compose et le port isolés permettent de garder le volume de développement. `docker compose down` conserve les volumes. Pour diagnostiquer un démarrage incomplet, consulter `docker compose ps` puis `docker compose logs app db`. Sur Fedora, le montage du code utilise le label SELinux `:Z`. Si le socket Docker est inaccessible, lancer ces commandes dans une session autorisée à l’utiliser. En cas de port occupé, définir `HTTP_PORT` avant le démarrage.

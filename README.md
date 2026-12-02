@@ -6,11 +6,11 @@ Application de covoiturage régional en français. Un passager choisit deux arr�
 
 ## Démarrer
 
-Exécuter `./bin/start` puis ouvrir http://localhost:8000 après le démarrage de PHP. Les prérequis, commandes de vérification et comptes de démonstration figurent dans [INSTALL.md](INSTALL.md).
+Copier `.env.example` vers `.env` à la première installation, puis exécuter `docker compose up --build -d` et ouvrir http://localhost:8000 après le démarrage de PHP. Les prérequis, commandes de vérification et comptes de démonstration figurent dans [INSTALL.md](INSTALL.md).
 
 La démonstration suit le trajet Agadir → Marrakech → Casablanca. À la première installation, il part le lendemain et propose une place. Youssef et Salma peuvent l’occuper sur deux tronçons adjacents.
 
-Tester les règles sur une base MySQL 8 dédiée avec `./bin/test-mysql`.
+La procédure de test dans INSTALL.md utilise une base MySQL 8 dédiée.
 
 ## État de la réalisation
 
