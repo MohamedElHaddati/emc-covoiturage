@@ -1,5 +1,7 @@
 framework:
     secret: '%env(APP_SECRET)%'
+    session: true
+    csrf_protection: true
     router:
         utf8: true
 doctrine:

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+docker compose exec -T db sh -ec 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot -e "CREATE DATABASE IF NOT EXISTS covoiturage_test CHARACTER SET utf8mb4; GRANT ALL ON covoiturage_test.* TO '\''emc'\''@'\''%'\'';"'
+docker compose exec -T app vendor/bin/phpunit tests/BookingTest.php

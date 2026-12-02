@@ -1,11 +1,13 @@
 services:
   app:
     build: .
+    environment:
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
     volumes:
-      - .:/app
+      - .:/app:Z
     ports:
-      - "127.0.0.1:8000:8000"
-    command: sh -ec 'composer install && php -S 0.0.0.0:8000 -t public public/index.php'
+      - "127.0.0.1:${HTTP_PORT:-8000}:8000"
+    command: sh -ec 'composer install && php bin/console doctrine:migrations:migrate --no-interaction && php bin/console app:demo && php -S 0.0.0.0:8000 -t public public/index.php'
     depends_on:
       db:
         condition: service_healthy

@@ -30,7 +30,7 @@ final class Version20261202162000 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
-        foreach (['review', 'booking', 'trip_stop', 'trip', 'city', 'vehicle', 'member'] as $table) {
+        foreach (['review', 'booking', 'trip_stop', 'trip', 'city', 'vehicle', 'app_user'] as $table) {
             $this->addSql('DROP TABLE '.$table);
         }
     }

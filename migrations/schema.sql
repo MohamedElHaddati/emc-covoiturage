@@ -1,4 +1,4 @@
-CREATE TABLE member (
+CREATE TABLE app_user (
     id INT AUTO_INCREMENT PRIMARY KEY,
     email VARCHAR(180) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
@@ -10,7 +10,7 @@ CREATE TABLE vehicle (
     description VARCHAR(150) NOT NULL,
     passenger_seats INT NOT NULL,
     UNIQUE (id, owner_id),
-    FOREIGN KEY (owner_id) REFERENCES member (id),
+    FOREIGN KEY (owner_id) REFERENCES app_user (id),
     CHECK (passenger_seats BETWEEN 1 AND 20)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 CREATE TABLE city (
@@ -26,7 +26,7 @@ CREATE TABLE trip (
     offered_seats INT NOT NULL,
     status VARCHAR(16) NOT NULL,
     INDEX trip_driver (driver_id),
-    FOREIGN KEY (driver_id) REFERENCES member (id),
+    FOREIGN KEY (driver_id) REFERENCES app_user (id),
     FOREIGN KEY (vehicle_id, driver_id) REFERENCES vehicle (id, owner_id),
     CHECK (offered_seats BETWEEN 1 AND 20),
     CHECK (status IN ('published', 'cancelled'))
@@ -60,7 +60,7 @@ CREATE TABLE booking (
     INDEX booking_capacity (trip_id, status),
     FOREIGN KEY (trip_id, board_id) REFERENCES trip_stop (trip_id, id),
     FOREIGN KEY (trip_id, exit_id) REFERENCES trip_stop (trip_id, id),
-    FOREIGN KEY (passenger_id) REFERENCES member (id),
+    FOREIGN KEY (passenger_id) REFERENCES app_user (id),
     CHECK (quantity BETWEEN 1 AND 20),
     CHECK (total_fare >= 0),
     CHECK ((status = 'confirmed' AND refunded_at IS NULL) OR (status = 'cancelled' AND refunded_at IS NOT NULL))
@@ -74,8 +74,8 @@ CREATE TABLE review (
     comment VARCHAR(500) DEFAULT NULL,
     UNIQUE (booking_id, author_id),
     FOREIGN KEY (booking_id) REFERENCES booking (id),
-    FOREIGN KEY (author_id) REFERENCES member (id),
-    FOREIGN KEY (recipient_id) REFERENCES member (id),
+    FOREIGN KEY (author_id) REFERENCES app_user (id),
+    FOREIGN KEY (recipient_id) REFERENCES app_user (id),
     CHECK (score BETWEEN 1 AND 5),
     CHECK (author_id <> recipient_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
