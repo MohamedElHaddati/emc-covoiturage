@@ -1,0 +1,11 @@
+<fieldset class="row">
+    <legend>Arrêt {{ index + 1 }}</legend>
+    <label>Ville
+        <select name="stops[{{ index }}][city]" required>
+            <option value="">Choisir une ville</option>
+            {% for city in cities %}<option value="{{ city.id }}">{{ city.name }}</option>{% endfor %}
+        </select>
+    </label>
+    <label>Horaire au Maroc <input type="datetime-local" name="stops[{{ index }}][time]" required></label>
+    <label>Vers l’arrêt suivant (centimes) <input type="number" min="0" max="1000000" value="0" name="stops[{{ index }}][fare]" required></label>
+</fieldset>

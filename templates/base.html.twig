@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Covoiturage régional{% endblock %}</title>
+    <style>
+        :root { color-scheme: light; font-family: system-ui, sans-serif; color: #163029; background: #f5f6f0; }
+        body { margin: 0; }
+        header { background: #16453c; color: white; }
+        nav, main { max-width: 58rem; margin: auto; padding: 1rem; }
+        nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        nav a { color: white; }
+        nav form { margin: 0; padding: 0; display: inline; background: none; border: 0; }
+        main { padding-top: 2rem; }
+        a { color: #126250; }
+        h1 { font-size: clamp(1.9rem, 5vw, 3rem); margin: 0 0 1.25rem; }
+        h2 { margin-bottom: .6rem; }
+        li { margin: .4rem 0; }
+        form, article, .notice { background: white; padding: 1rem; border: 1px solid #ccd7cb; border-radius: .65rem; margin-bottom: 1rem; }
+        article form { padding: 0; border: 0; margin: .5rem 0 0; }
+        label { display: grid; gap: .25rem; margin-bottom: .7rem; }
+        input, select, textarea, button { font: inherit; padding: .45rem .6rem; border: 1px solid #8b9d92; border-radius: .3rem; max-width: 100%; box-sizing: border-box; }
+        button { background: #185748; color: white; cursor: pointer; }
+        .row { display: flex; flex-wrap: wrap; gap: .9rem; align-items: end; }
+        .row button { margin-bottom: .7rem; }
+        .error { border-color: #aa503e; color: #8e2f22; }
+        .success { border-color: #3d7860; }
+        fieldset { border: 1px solid #ccd7cb; margin: .5rem 0; border-radius: .3rem; }
+    </style>
+</head>
+<body>
+<header>
+    <nav aria-label="Navigation principale">
+        <a href="{{ path('home') }}"><strong>Covoiturage régional</strong></a>
+        {% if app.session.get('member_id') %}
+            <a href="{{ path('bookings') }}">Mes réservations</a>
+            <a href="{{ path('driver') }}">Espace conducteur</a>
+            <a href="{{ path('profile', {id: app.session.get('member_id')}) }}">{{ app.session.get('member_name') }}</a>
+            <form method="post" action="{{ path('logout') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('logout') }}">
+                <button>Déconnexion</button>
+            </form>
+        {% else %}
+            <a href="{{ path('login') }}">Connexion</a>
+        {% endif %}
+    </nav>
+</header>
+<main>
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}<p class="notice {{ type }}" role="status">{{ message }}</p>{% endfor %}
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

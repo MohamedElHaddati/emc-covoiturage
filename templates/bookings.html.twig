@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% block content %}
+<h1>Mes réservations</h1>
+{% for booking in bookings %}
+    <article>
+        <strong><a href="{{ path('trip', {id: booking.trip_id, board: booking.board_id, exit: booking.exit_id}) }}">{{ booking.origin }} → {{ booking.destination }}</a></strong>
+        <p>{{ date(booking.departure, 'UTC')|date('d/m/Y à H:i') }} · {{ booking.quantity }} place(s) · {{ (booking.total_fare / 100)|number_format(2, ',', ' ') }} MAD</p>
+        <p>Conducteur <a href="{{ path('profile', {id: booking.driver_id}) }}">{{ booking.driver_name }}</a></p>
+        {% if booking.status == 'cancelled' %}
+            <p>Annulée · remboursement simulé le {{ date(booking.refunded_at, 'UTC')|date('d/m/Y à H:i') }}</p>
+        {% else %}
+            <p>Confirmée · paiement simulé</p>
+            {% if booking.departure > now %}
+                <form method="post" action="{{ path('cancel_booking', {id: booking.trip_id, booking: booking.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('cancel-booking-' ~ booking.id) }}">
+                    <button>Annuler ma réservation</button>
+                </form>
+            {% elseif booking.arrival <= now %}
+                {% include '_review.html.twig' with {space: 'bookings'} %}
+            {% endif %}
+        {% endif %}
+    </article>
+{% else %}
+    <p>Vous n’avez encore aucune réservation.</p>
+{% endfor %}
+{% endblock %}

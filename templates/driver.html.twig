@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+{% block content %}
+<h1>Espace conducteur</h1>
+<details>
+    <summary>Ajouter un véhicule</summary>
+    <form class="row" method="post" action="{{ path('vehicle_create') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('vehicle') }}">
+        <label>Description <input name="description" maxlength="150" required></label>
+        <label>Places passagers <input name="seats" type="number" min="1" max="20" required></label>
+        <button>Ajouter</button>
+    </form>
+</details>
+{% if vehicles %}
+<details>
+    <summary>Publier un trajet</summary>
+    <form method="post" action="{{ path('trip_create') }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('trip-create') }}">
+        <div class="row">
+            <label>Véhicule
+                <select name="vehicle" required>
+                    {% for vehicle in vehicles %}<option value="{{ vehicle.id }}">{{ vehicle.description }} ({{ vehicle.passenger_seats }} places)</option>{% endfor %}
+                </select>
+            </label>
+            <label>Places proposées <input name="seats" type="number" min="1" max="20" value="1" required></label>
+        </div>
+        <p>Le tarif de l’arrêt final est ignoré.</p>
+        <div id="stops">
+            {% include '_stop.html.twig' with {index: 0} %}
+            {% include '_stop.html.twig' with {index: 1} %}
+        </div>
+        <template id="stop-template">{% include '_stop.html.twig' with {index: 0} %}</template>
+        <button type="button" id="add-stop">Ajouter un arrêt</button>
+        <button type="button" id="remove-stop" disabled>Retirer le dernier arrêt</button>
+        <button>Publier</button>
+    </form>
+</details>
+<script>
+    const stops = document.querySelector('#stops');
+    const addStop = document.querySelector('#add-stop');
+    const removeStop = document.querySelector('#remove-stop');
+    const stopTemplate = document.querySelector('#stop-template');
+    const updateControls = () => {
+        addStop.disabled = stops.children.length >= 12;
+        removeStop.disabled = stops.children.length <= 2;
+    };
+    addStop.addEventListener('click', () => {
+        const index = stops.children.length;
+        const stop = stopTemplate.content.firstElementChild.cloneNode(true);
+        stop.querySelector('legend').textContent = 'Arrêt ' + (index + 1);
+        stop.querySelectorAll('[name]').forEach(field => {
+            field.name = field.name.replace('[0]', '[' + index + ']');
+        });
+        stops.append(stop);
+        updateControls();
+    });
+    removeStop.addEventListener('click', () => {
+        stops.lastElementChild.remove();
+        updateControls();
+    });
+</script>
+{% endif %}
+<h2>Trajets et historique</h2>
+{% for trip in trips %}
+    <article>
+        <strong><a href="{{ path('trip', {id: trip.id}) }}">{{ trip.origin }} → {{ trip.destination }}</a></strong>
+        <p>{{ date(trip.departure, 'UTC')|date('d/m/Y à H:i') }} ·
+            {% if trip.status == 'cancelled' %}Annulé{% elseif trip.arrival <= now %}Terminé{% elseif trip.departure <= now %}En cours{% else %}À venir{% endif %}
+        </p>
+        {% if trip.status != 'cancelled' and trip.departure > now %}
+            <form method="post" action="{{ path('cancel_trip', {id: trip.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('cancel-trip-' ~ trip.id) }}">
+                <button>Annuler ce trajet</button>
+            </form>
+        {% endif %}
+        {% for booking in bookings|filter(booking => booking.trip_id == trip.id) %}
+            <p><a href="{{ path('profile', {id: booking.passenger_id}) }}">{{ booking.passenger_name }}</a>
+                · {{ booking.origin }} → {{ booking.destination }} · {{ booking.quantity }} place(s) · {{ booking.status == 'cancelled' ? 'Annulée' : 'Confirmée' }}</p>
+            {% if booking.status == 'confirmed' and trip.status != 'cancelled' and trip.arrival <= now %}
+                {% include '_review.html.twig' with {space: 'driver'} %}
+            {% endif %}
+        {% endfor %}
+    </article>
+{% else %}
+    <p>Vous n’avez encore publié aucun trajet.</p>
+{% endfor %}
+{% endblock %}

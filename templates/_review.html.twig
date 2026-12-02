@@ -1,0 +1,7 @@
+<form method="post" action="{{ path('review_create', {id: booking.trip_id, booking: booking.id}) }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('review-' ~ booking.id) }}">
+    <input type="hidden" name="space" value="{{ space }}">
+    <label>Note sur 5 <input name="score" type="number" min="1" max="5" value="5" required></label>
+    <label>Commentaire (facultatif) <textarea name="comment" maxlength="500"></textarea></label>
+    <button>Publier un avis</button>
+</form>

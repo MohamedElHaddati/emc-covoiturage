@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+{% block content %}
+<h1>Trouver un trajet</h1>
+<form class="row" method="get" action="{{ path('home') }}">
+    <label>Départ
+        <select name="from" required>
+            <option value="">Choisir une ville</option>
+            {% for city in cities %}<option value="{{ city.id }}" {{ city.id == from ? 'selected' }}>{{ city.name }}</option>{% endfor %}
+        </select>
+    </label>
+    <label>Arrivée
+        <select name="to" required>
+            <option value="">Choisir une ville</option>
+            {% for city in cities %}<option value="{{ city.id }}" {{ city.id == to ? 'selected' }}>{{ city.name }}</option>{% endfor %}
+        </select>
+    </label>
+    <label>Date au départ <input type="date" name="date" value="{{ day }}" required></label>
+    <button>Rechercher</button>
+</form>
+{% if searched %}
+<h2>Trajets trouvés</h2>
+{% for trip in results %}
+    <article>
+        <strong>{{ date(trip.departure, 'UTC')|date('H:i') }} → {{ date(trip.arrival, 'UTC')|date('d/m H:i') }}</strong>
+        <p>{{ trip.display_name }} · {{ trip.available }} place(s) · {{ (trip.fare / 100)|number_format(2, ',', ' ') }} MAD par place</p>
+        <a href="{{ path('trip', {id: trip.id, board: trip.board_id, exit: trip.exit_id}) }}">Voir le trajet</a>
+    </article>
+{% else %}
+    <p>Aucun trajet pour cette recherche.</p>
+{% endfor %}
+{% elseif from and to %}
+    <p>Sélectionnez deux villes différentes.</p>
+{% endif %}
+{% endblock %}

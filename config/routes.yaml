@@ -1,4 +1,3 @@
-home:
-    path: /
-    controller: App\HomeController
-    methods: [GET]
+controllers:
+    resource: ../src/Controller/
+    type: attribute

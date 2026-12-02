@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{% block content %}
+<h1>{{ member.display_name }}</h1>
+{% if reviews %}
+    <p>Note moyenne {{ rating|number_format(1, ',', ' ') }} / 5</p>
+    {% for review in reviews %}
+        <article>
+            <strong>{{ review.display_name }} · {{ review.score }} / 5</strong>
+            {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+        </article>
+    {% endfor %}
+{% else %}
+    <p>Aucun avis pour le moment.</p>
+{% endif %}
+{% endblock %}
