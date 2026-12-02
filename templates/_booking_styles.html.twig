@@ -1,0 +1,42 @@
+<style>
+    .trip-detail-heading { margin-bottom: .4rem; }
+    .trip-detail-driver { color: var(--ink-soft); margin: 0 0 1.35rem; }
+    .trip-detail { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+    .trip-panel { padding: clamp(1rem, 2.5vw, 1.6rem); border: 1px solid var(--border); border-radius: var(--radius); background: white; }
+    .trip-panel h2 { font-size: 1.3rem; margin-top: 0; }
+    .trip-panel .segment-options { margin: 1rem 0 0; padding: 0; border: 0; }
+    .segment-options label { flex: 1 1 8rem; }
+    .booking-panel { background: #fdfefb; }
+    .booking-availability { color: var(--ink-soft); margin: 0 0 1rem; }
+    .reservation-form { padding: 0; border: 0; background: transparent; margin: 0; }
+    .reservation-form > label { font-weight: 650; margin-bottom: .3rem; }
+    .reservation-form select { width: 100%; background: white; }
+    .cabin-picker {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: .4rem;
+        width: min(10.75rem, 100%);
+        box-sizing: border-box;
+        padding: .65rem .65rem .85rem;
+        margin: .9rem auto .35rem;
+        background: #edf3ed;
+        border: 1px solid #9db3a3;
+        border-radius: 1.8rem 1.8rem 1rem 1rem;
+    }
+    .cabin-picker[hidden] { display: none; }
+    .cabin-windshield { grid-column: 1 / -1; height: .65rem; background: #c1d3c5; border-radius: .8rem .8rem .2rem .2rem; }
+    .cabin-wheel { color: #617a6a; min-height: 2.3rem; display: grid; place-items: center; }
+    .cabin-seat { padding: .25rem; min-height: 2.55rem; color: #294d3b; background: #fff; border: 1px solid #9ab2a0; border-radius: .55rem .55rem .35rem .35rem; }
+    .cabin-seat:hover { color: white; }
+    .cabin-seat:first-of-type { grid-column: 3; }
+    .cabin-seat.is-filled { background: #bce4c9; color: #113c2b; border-color: #6d9e7e; }
+    .cabin-seat[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #245b43; }
+    .cabin-note { color: var(--ink-soft); text-align: center; margin: 0 0 .8rem; font-size: .82rem; }
+    .reservation-total { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem .8rem; border-top: 1px solid var(--border); padding-top: .85rem; margin: .9rem 0; }
+    .reservation-total[hidden] { display: none; }
+    .reservation-total strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+    .reservation-submit { width: 100%; }
+    @media (max-width: 720px) {
+        .trip-detail { grid-template-columns: minmax(0, 1fr); }
+    }
+</style>

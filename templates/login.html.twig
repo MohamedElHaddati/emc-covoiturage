@@ -1,11 +1,30 @@
 {% extends 'base.html.twig' %}
+{% block styles %}
+<style>
+    .sign-in { max-width: 29rem; margin-inline: auto; }
+    .sign-in h1 { margin-bottom: .9rem; }
+    .sign-in form { padding: clamp(1rem, 4vw, 1.8rem); }
+    .sign-in input, .sign-in button { width: 100%; }
+    .sign-in button { margin-top: .25rem; }
+    .demo-account { color: var(--ink-soft); background: #e9f0e7; padding: .8rem 1rem; border-radius: .65rem; overflow-wrap: anywhere; }
+    .demo-account p { margin: .3rem 0; }
+</style>
+{% endblock %}
 {% block content %}
-<h1>Connexion</h1>
-{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
-<form method="post">
-    <input type="hidden" name="_token" value="{{ csrf_token('login') }}">
-    <label>Adresse e-mail <input type="email" name="email" autocomplete="username" maxlength="180" required></label>
-    <label>Mot de passe <input type="password" name="password" autocomplete="current-password" required></label>
-    <button>Se connecter</button>
-</form>
+<section class="sign-in" aria-labelledby="login-heading">
+    <h1 id="login-heading">Connexion</h1>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('login') }}">
+        <label>Adresse e-mail <input type="email" name="email" autocomplete="username" maxlength="180" required></label>
+        <label>Mot de passe <input type="password" name="password" autocomplete="current-password" required></label>
+        <button>Se connecter</button>
+    </form>
+    <details class="demo-account">
+        <summary>Utiliser un compte de démonstration</summary>
+        <p>Salma (passagère) <code>salma@example.test</code></p>
+        <p>Amina (conductrice) <code>amina@example.test</code></p>
+        <p>Mot de passe <code>Demo-EMC-2026</code></p>
+    </details>
+</section>
 {% endblock %}

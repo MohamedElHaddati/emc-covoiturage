@@ -1,10 +1,15 @@
 {% extends 'base.html.twig' %}
-{% block styles %}{% include '_itinerary_styles.html.twig' %}{% endblock %}
+{% block styles %}
+{% include '_itinerary_styles.html.twig' %}
+{% include '_booking_styles.html.twig' %}
+{% endblock %}
 {% block content %}
 {% set boarding = (stops|filter(stop => stop.id == board))|first %}
 {% set exiting = (stops|filter(stop => stop.id == exit))|first %}
-<h1>{{ (stops|first).name }} → {{ (stops|last).name }}</h1>
-<p><a href="{{ path('profile', {id: trip.driver_id}) }}">{{ trip.display_name }}</a> · {{ trip.description }}</p>
+<h1 class="trip-detail-heading">{{ (stops|first).name }} → {{ (stops|last).name }}</h1>
+<p class="trip-detail-driver"><a href="{{ path('profile', {id: trip.driver_id}) }}">{{ trip.display_name }}</a> · {{ trip.description }}</p>
+<div class="trip-detail">
+<section class="trip-panel">
 <h2>Itinéraire complet</h2>
 {% include '_itinerary.html.twig' with {
     stops: stops,
@@ -15,7 +20,7 @@
 {% if trip.status == 'cancelled' %}
     <p>Trajet annulé.</p>
 {% else %}
-    <form class="row" method="get" style="margin-top: 1rem">
+    <form class="row segment-options" method="get">
         <label>Montée
             <select name="board">
                 {% for stop in stops %}<option value="{{ stop.id }}" {{ stop.id == board ? 'selected' }}>{{ stop.name }} · {{ date(stop.scheduled_at, 'UTC')|date('H:i') }}</option>{% endfor %}
@@ -28,34 +33,22 @@
         </label>
         <button>Voir les places et le prix</button>
     </form>
-    {% if portion %}
+{% endif %}
+</section>
+{% if trip.status != 'cancelled' and portion %}
+    <section class="trip-panel booking-panel" aria-label="Votre portion de trajet">
         <h2>{{ boarding.name }} → {{ exiting.name }}</h2>
-        <p>{{ portion.available }} {{ portion.available > 1 ? 'places disponibles' : 'place disponible' }} · {{ (portion.fare / 100)|number_format(2, ',', ' ') }} MAD par place</p>
+        <p class="booking-availability">{{ portion.available }} {{ portion.available > 1 ? 'places disponibles' : 'place disponible' }} · {{ (portion.fare / 100)|number_format(2, ',', ' ') }} MAD par place</p>
         {% if portion.boarding_at <= now %}
             <p>Le départ à cet arrêt est passé.</p>
         {% elseif portion.available > 0 %}
             {% if not app.session.get('member_id') %}
-                <a href="{{ path('login') }}">Se connecter pour réserver</a>
+                <a class="button" href="{{ path('login', {trip: trip.id, board: board, exit: exit}) }}">Se connecter pour réserver</a>
             {% elseif app.session.get('member_id') != trip.driver_id %}
-                <form method="post" action="{{ path('reserve', {id: trip.id}) }}" id="reservation" data-fare="{{ portion.fare }}">
-                    <input type="hidden" name="_token" value="{{ csrf_token('reserve-' ~ trip.id) }}">
-                    <input type="hidden" name="board" value="{{ board }}">
-                    <input type="hidden" name="exit" value="{{ exit }}">
-                    <label>Nombre de places <input name="quantity" type="number" min="1" max="{{ portion.available }}" value="1" required></label>
-                    <p>Total estimé <output id="total">{{ (portion.fare / 100)|number_format(2, ',', ' ') }}</output> MAD</p>
-                    <button>Réserver avec paiement simulé</button>
-                </form>
-                <script>
-                    const reservation = document.querySelector('#reservation');
-                    const quantity = reservation.elements.namedItem('quantity');
-                    const total = document.querySelector('#total');
-                    const decimal = new Intl.NumberFormat('fr-MA', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                    quantity.addEventListener('input', () => {
-                        total.value = decimal.format(Number(reservation.dataset.fare) * Number(quantity.value) / 100);
-                    });
-                </script>
+                {% include '_booking_form.html.twig' %}
             {% endif %}
         {% endif %}
-    {% endif %}
+    </section>
 {% endif %}
+</div>
 {% endblock %}

@@ -83,6 +83,13 @@ final class CarpoolController extends AbstractController
                 $session->set('member_id', (int) $member['id']);
                 $session->set('member_name', $member['display_name']);
 
+                $trip = $request->query->getInt('trip');
+                $board = $request->query->getInt('board');
+                $exit = $request->query->getInt('exit');
+                if ($trip > 0 && $board > 0 && $exit > 0) {
+                    return $this->redirectToRoute('trip', ['id' => $trip, 'board' => $board, 'exit' => $exit], 303);
+                }
+
                 return $this->redirectToRoute('home', status: 303);
             }
             $error = 'Identifiants invalides.';

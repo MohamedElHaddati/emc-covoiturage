@@ -1,0 +1,54 @@
+<form method="post" action="{{ path('reserve', {id: trip.id}) }}" id="reservation" class="reservation-form" data-fare="{{ portion.fare }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('reserve-' ~ trip.id) }}">
+    <input type="hidden" name="board" value="{{ board }}">
+    <input type="hidden" name="exit" value="{{ exit }}">
+    <label for="reservation-quantity">Nombre de places</label>
+    <select id="reservation-quantity" name="quantity" required>
+        {% for count in 1..portion.available %}
+            <option value="{{ count }}">{{ count }} {{ count == 1 ? 'place' : 'places' }}</option>
+        {% endfor %}
+    </select>
+    <div class="cabin-picker" role="group" aria-label="Choix rapide du nombre de places" hidden>
+        <div class="cabin-windshield" aria-hidden="true"></div>
+        <span class="cabin-wheel" aria-hidden="true">◉</span>
+        {% for count in 1..min(5, portion.available) %}
+            <button type="button" class="cabin-seat" data-quantity="{{ count }}"
+                aria-label="{{ count }} {{ count == 1 ? 'place' : 'places' }}" aria-pressed="false">{{ count }}</button>
+        {% endfor %}
+    </div>
+    <p class="cabin-note" hidden>Le placement se fait à bord.</p>
+    <p class="reservation-total" hidden><span>Total estimé</span><strong><output id="total">{{ (portion.fare / 100)|number_format(2, ',', ' ') }}</output> MAD</strong></p>
+    <button class="reservation-submit">Réserver avec paiement simulé</button>
+</form>
+<script>
+    {
+        const reservation = document.querySelector('#reservation');
+        const quantity = reservation.elements.namedItem('quantity');
+        const total = document.querySelector('#total');
+        const cabin = reservation.querySelector('.cabin-picker');
+        const seats = cabin.querySelectorAll('[data-quantity]');
+        const decimal = new Intl.NumberFormat('fr-MA', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+        function updateReservation() {
+            const selected = Number(quantity.value);
+            total.value = decimal.format(Number(reservation.dataset.fare) * selected / 100);
+            for (const seat of seats) {
+                const count = Number(seat.dataset.quantity);
+                seat.classList.toggle('is-filled', count <= selected);
+                seat.setAttribute('aria-pressed', String(count === selected));
+            }
+        }
+
+        for (const seat of seats) {
+            seat.addEventListener('click', () => {
+                quantity.value = seat.dataset.quantity;
+                updateReservation();
+            });
+        }
+        quantity.addEventListener('change', updateReservation);
+        updateReservation();
+        cabin.hidden = false;
+        reservation.querySelector('.cabin-note').hidden = false;
+        reservation.querySelector('.reservation-total').hidden = false;
+    }
+</script>
