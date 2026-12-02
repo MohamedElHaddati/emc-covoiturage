@@ -33,6 +33,8 @@ final class DemoCommand extends Command
         try {
             $this->db->transactional(function (): void {
                 if ($this->db->fetchOne('SELECT id FROM app_user WHERE email = ?', ['amina@example.test'])) {
+                    $this->seedExtraTrips();
+
                     return;
                 }
 
@@ -87,6 +89,8 @@ final class DemoCommand extends Command
                     'status' => 'confirmed',
                     'created_at' => $past->modify('-1 day')->format('Y-m-d H:i:s'),
                 ]);
+
+                $this->seedExtraTrips();
             });
         } finally {
             $this->db->fetchOne("SELECT RELEASE_LOCK(CONCAT(DATABASE(), ':emc-demo'))");
@@ -95,5 +99,54 @@ final class DemoCommand extends Command
         $output->writeln('Données de démonstration disponibles.');
 
         return self::SUCCESS;
+    }
+
+    private function seedExtraTrips(): void
+    {
+        $tomorrow = new DateTimeImmutable('tomorrow 08:00', new DateTimeZone('Africa/Casablanca'));
+        $seedKey = 'regional-routes-v1-'.$tomorrow->format('Y-m-d');
+        if ($this->db->fetchOne('SELECT seed_key FROM demo_seed WHERE seed_key = ?', [$seedKey])) {
+            return;
+        }
+
+        $vehicles = $this->db->fetchAllAssociative(
+            'SELECT v.id, v.owner_id, u.email FROM vehicle v JOIN app_user u ON u.id = v.owner_id
+             WHERE v.passenger_seats >= 3 AND ((u.email = ? AND v.description = ?)
+                 OR (u.email = ? AND v.description = ?) OR (u.email = ? AND v.description = ?))
+             ORDER BY v.id DESC',
+            ['amina@example.test', 'Dacia Sandero', 'youssef@example.test', 'Renault Clio', 'salma@example.test', 'Peugeot 208'],
+        );
+        $vehicles = array_column($vehicles, null, 'email');
+        if (count($vehicles) !== 3) {
+            return;
+        }
+
+        $cities = [];
+        foreach (['Agadir', 'Marrakech', 'Casablanca', 'Essaouira', 'Taroudant', 'Safi', 'El Jadida', 'Rabat'] as $city) {
+            $this->db->executeStatement('INSERT INTO city (name) VALUES (?) ON DUPLICATE KEY UPDATE name = name', [$city]);
+            $cities[$city] = (int) $this->db->fetchOne('SELECT id FROM city WHERE name = ?', [$city]);
+        }
+
+        $examples = [
+            ['amina', 1, [['Agadir', '+7 hours', 6500], ['Marrakech', '+10 hours', 5500], ['Casablanca', '+13 hours', 0]]],
+            ['youssef', 3, [['Agadir', '+1 hour', 7000], ['Marrakech', '+4 hours', 6000], ['Casablanca', '+7 hours', 4500], ['Rabat', '+9 hours', 0]]],
+            ['salma', 2, [['Essaouira', '+2 hours', 4500], ['Safi', '+4 hours', 5000], ['El Jadida', '+6 hours', 3500], ['Casablanca', '+8 hours', 0]]],
+            ['amina', 2, [['Taroudant', '+1 day +1 hour', 2500], ['Agadir', '+1 day +3 hours', 5000], ['Essaouira', '+1 day +6 hours', 0]]],
+            ['salma', 2, [['Casablanca', '+1 day +2 hours', 5500], ['Marrakech', '+1 day +5 hours', 6500], ['Agadir', '+1 day +8 hours', 0]]],
+        ];
+        foreach ($examples as [$driver, $seats, $route]) {
+            $vehicle = $vehicles[$driver.'@example.test'];
+            $stops = [];
+            foreach ($route as [$city, $offset, $fare]) {
+                $stops[] = [
+                    'city' => $cities[$city],
+                    'time' => $tomorrow->modify($offset)->format('Y-m-d\TH:i'),
+                    'fare' => $fare,
+                ];
+            }
+            $this->trips->publish((int) $vehicle['owner_id'], (int) $vehicle['id'], $seats, $stops);
+        }
+
+        $this->db->insert('demo_seed', ['seed_key' => $seedKey]);
     }
 }

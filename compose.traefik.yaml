@@ -1,0 +1,23 @@
+services:
+  app:
+    restart: unless-stopped
+    ports: !reset []
+    networks:
+      - default
+      - ingress
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "${TRAEFIK_NETWORK:?Définir le nom du réseau Docker Traefik}"
+      traefik.http.routers.emc-covoiturage-demo.rule: "Host(`${DEMO_HOST:-demo.elhaddati.dev}`)"
+      traefik.http.routers.emc-covoiturage-demo.entrypoints: "${TRAEFIK_ENTRYPOINT:-websecure}"
+      traefik.http.routers.emc-covoiturage-demo.tls: "true"
+      traefik.http.routers.emc-covoiturage-demo.tls.certresolver: "${TRAEFIK_CERT_RESOLVER:?Définir le résolveur Traefik utilisé sur le VPS}"
+      traefik.http.services.emc-covoiturage-demo.loadbalancer.server.port: "8000"
+  db:
+    restart: unless-stopped
+    labels:
+      traefik.enable: "false"
+networks:
+  ingress:
+    external: true
+    name: "${TRAEFIK_NETWORK:?Définir le nom du réseau Docker Traefik}"

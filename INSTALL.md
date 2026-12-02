@@ -15,7 +15,7 @@ docker compose exec app php bin/console dbal:run-sql 'SELECT 1'
 
 ## Démonstration
 
-Les comptes `amina@example.test`, `youssef@example.test` et `salma@example.test` utilisent le mot de passe `Demo-EMC-2026`. À la première installation, Amina propose une place d’Agadir à Casablanca via Marrakech, avec un départ le lendemain à 08 h, heure du Maroc. Youssef peut réserver Agadir → Marrakech à 65 MAD et Salma Marrakech → Casablanca à 55 MAD. Une réservation Agadir → Casablanca devient impossible dès qu’un tronçon est complet. Pour rejouer la démonstration après le départ sur un volume ancien, publier un nouveau trajet depuis l’espace conducteur.
+Les comptes `amina@example.test`, `youssef@example.test` et `salma@example.test` utilisent le mot de passe `Demo-EMC-2026`. À la première installation, Amina propose une place d’Agadir à Casablanca via Marrakech, avec un départ le lendemain à 08 h, heure du Maroc. Youssef peut réserver Agadir → Marrakech à 65 MAD et Salma Marrakech → Casablanca à 55 MAD. Une réservation Agadir → Casablanca devient impossible dès qu’un tronçon est complet. Le chargement ajoute également cinq exemples sur les deux jours suivants, dont un parcours Agadir → Rabat avec trois places. Relancer `docker compose exec app php bin/console app:demo` un autre jour pour générer un lot pour la nouvelle date. Le chargement répété le même jour conserve les trajets et réservations déjà présents.
 
 ## Tests et clone isolé
 
@@ -48,3 +48,16 @@ Le projet Compose et le port isolés permettent de garder le volume de développ
 Le 2 décembre 2026, Fedora avec Docker Compose 5.5.1. La configuration Compose, la syntaxe des scripts shell et JavaScript et la résolution statique des noms de routes et inclusions Twig ont été contrôlées. Le DDL et quatre assertions SQL ont été exécutés avec MariaDB 11.8.8 en mode bootstrap dans un répertoire temporaire, avec une base indépendante des données du projet.
 
 Le refus d’accès au socket Docker a bloqué le démarrage, le contrôle HTTP, la migration Symfony et la concurrence PHPUnit sur MySQL 8. PHP et Composer étaient absents de la session et la résolution DNS de Packagist a échoué. Le fichier `composer.lock` généré depuis une autre session est désormais suivi. Son empreinte correspond à `composer.json`. Le clone isolé a servi au contrôle statique de la configuration, et son démarrage reste à vérifier.
+
+## Démonstration sous Traefik
+
+Sur un VPS doté d’un Traefik Docker, cloner le dépôt dans le dossier des projets et créer `.env` avec `.env.example` comme modèle. Avant le premier démarrage public, définir `APP_ENV=prod`, `APP_DEBUG=0`, un `APP_SECRET` aléatoire et deux mots de passe MySQL aléatoires distincts. Utiliser des valeurs hexadécimales pour qu’elles puissent être incluses directement dans l’URL de connexion.
+
+Définir `TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT` et `TRAEFIK_CERT_RESOLVER` selon un projet existant. L’hôte par défaut est `demo.elhaddati.dev`. Il doit pointer vers le VPS et être disponible dans sa configuration Traefik. `DEMO_HOST` permet de choisir un autre hôte.
+
+```sh
+docker compose -f compose.yaml -f compose.traefik.yaml config --quiet
+docker compose -f compose.yaml -f compose.traefik.yaml up --build -d
+```
+
+La surcharge raccorde uniquement le conteneur web au réseau Traefik et retire le port publié par défaut. MySQL reste sur le réseau interne du projet.
