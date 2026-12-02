@@ -3,7 +3,7 @@
 1. **Libération au point de descente.** Une place occupée sur Agadir → Marrakech peut être revendue sur Marrakech → Casablanca. Chaque tronçon reçoit son propre total de places occupées. La disponibilité d’un parcours est le minimum des places libres parmi ses tronçons.
 2. **Prix proportionnel au parcours.** Chaque arrêt fixe le prix jusqu’au suivant en centimes de MAD. Le service additionne les tarifs du parcours, multiplie par la quantité et enregistre le total à la confirmation. Le tarif à l’arrêt final vaut zéro.
 3. **Horaires et arrêts immuables après publication.** Cette règle vaut dès la publication, y compris avant une première réservation, pour simplifier la concurrence et préserver les horaires affichés. Le conducteur peut annuler avant le départ et publier un autre trajet.
-4. **Réservations de groupe.** Toute quantité entière entre 1 et 20 est admissible si elle tient sur chaque tronçon et si la montée est future. Le conducteur ne peut pas réserver son propre trajet.
+4. **Réservations de groupe.** Toute quantité entière entre 1 et 20 est admissible si elle tient sur chaque tronçon et si la montée est future. Le conducteur ne peut pas réserver son propre trajet. Le sélecteur en forme de voiture règle cette quantité. Les passagers choisissent leur place à bord.
 5. **Avis après arrivée.** Le trajet est considéré terminé à l’heure du dernier arrêt si son statut est toujours publié. Chaque participant peut noter l’autre une fois par réservation confirmée. Une réservation annulée ou un trajet futur ne permettent aucun avis. Le modèle s’appuie sur l’heure planifiée pour la fin du trajet.
 
 ## Paiement et annulations

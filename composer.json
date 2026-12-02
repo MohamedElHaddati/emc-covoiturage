@@ -1,6 +1,7 @@
 {
   "name": "emc/covoiturage",
   "type": "project",
+  "description": "Covoiturage régional au Maroc avec réservation et tarification par tronçon.",
   "require": {
     "php": ">=8.2",
     "ext-pdo_mysql": "*",

@@ -23,3 +23,5 @@ La réservation relie deux **arrêts**, ce qui permet de distinguer deux passage
 La réservation conserve le montant, le nombre de places et la date de confirmation. Une annulation conserve le montant et enregistre une date de remboursement simulé. Un avis relie le passager et le conducteur par la réservation. La contrainte d’unicité porte sur la réservation et l’auteur.
 
 L’index ville/heure sert à rechercher un départ local. L’index trajet/statut sert à charger les réservations actives. La migration Doctrine crée le schéma relationnel. L’ORM lit le catalogue de villes. Les écritures transactionnelles et les lectures de parcours utilisent DBAL pour rendre les requêtes et le verrou explicites.
+
+La table technique `demo_seed` enregistre la clé de chaque lot d’exemples. Le chargement peut être relancé dans la journée sans recréer les trajets du lot.

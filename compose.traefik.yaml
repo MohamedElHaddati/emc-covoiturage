@@ -8,7 +8,7 @@ services:
     labels:
       traefik.enable: "true"
       traefik.docker.network: "${TRAEFIK_NETWORK:?Définir le nom du réseau Docker Traefik}"
-      traefik.http.routers.emc-covoiturage-demo.rule: "Host(`${DEMO_HOST:-demo.elhaddati.dev}`)"
+      traefik.http.routers.emc-covoiturage-demo.rule: "Host(`${DEMO_HOST:?Définir le nom d’hôte choisi}`)"
       traefik.http.routers.emc-covoiturage-demo.entrypoints: "${TRAEFIK_ENTRYPOINT:-websecure}"
       traefik.http.routers.emc-covoiturage-demo.tls: "true"
       traefik.http.routers.emc-covoiturage-demo.tls.certresolver: "${TRAEFIK_CERT_RESOLVER:?Définir le résolveur Traefik utilisé sur le VPS}"
